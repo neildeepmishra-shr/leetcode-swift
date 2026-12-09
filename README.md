@@ -12,7 +12,8 @@ Solutions and notes for LeetCode 75 and Top Interview 150 in idiomatic Swift, fo
 | 02 | **Two Pointers** | [`02_Two_Pointers`](./LeetCode75/02_Two_Pointers) | **4 / 4** | ✅ Complete |
 | 03 | **Sliding Window** | [`03_Sliding_Window`](./LeetCode75/03_Sliding_Window) | **4 / 4** | ✅ Complete |
 | 04 | **Prefix Sum** | [`04_Prefix_Sum`](./LeetCode75/04_Prefix_Sum) | **2 / 2** | ✅ Complete |
-| 05 | **Hash Map / Set** | [`05_Hash_Map_Set`](./LeetCode75/05_Hash_Map_Set) | **0 / 4** | ⏳ Next Up |
+| 05 | **Hash Map / Set** | [`05_Hash_Map_Set`](./LeetCode75/05_Hash_Map_Set) | **4 / 4** | ✅ Complete |
+| 06 | **Stack** | [`06_Stack`](./LeetCode75/06_Stack) | **0 / 3** | ⏳ Next Up |
 ---
 
 ## 🗂️ Problem Log by Category
@@ -55,6 +56,15 @@ Solutions and notes for LeetCode 75 and Top Interview 150 in idiomatic Swift, fo
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 18 | [1732_Find_the_Highest_Altitude.swift](./LeetCode75/04_Prefix_Sum/1732_Find_the_Highest_Altitude.swift) | Easy | $O(N)$ | $O(1)$ | Maintain a running prefix sum scalar variable and track the maximum value observed. |
 | 19 | [724_Find_Pivot_Index.swift](./LeetCode75/04_Prefix_Sum/724_Find_Pivot_Index.swift) | Easy | $O(N)$ | $O(1)$ | Compute `totalSum` upfront; iterate with a running `leftSum` checking `leftSum == totalSum - leftSum - num`. |
+
+### 05. Hash Map / Set (4 / 4)
+
+| # | Problem | Difficulty | Time | Space | Core Pattern & Takeaway |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 20 | [2215. Find the Difference of Two Arrays](./LeetCode75/05_Hash_Map_Set/2215_Find_the_Difference_of_Two_Arrays.swift) | Easy | $O(N + M)$ | $O(N + M)$ | Convert both arrays to `Set<Int>` and compute `set1.subtracting(set2)` and `set2.subtracting(set1)`. |
+| 21 | [1207. Unique Number of Occurrences](./LeetCode75/05_Hash_Map_Set/1207_Unique_Number_of_Occurrences.swift) | Easy | $O(N)$ | $O(N)$ | Count frequencies in a Dictionary, then detect duplicate counts via `!seen.insert(freq).inserted`. |
+| 22 | [1657. Determine if Two Strings Are Close](./LeetCode75/05_Hash_Map_Set/1657_Determine_if_Two_Strings_Are_Close.swift) | Medium | $O(N)$ | $O(1)$ | Verify equal lengths, identical unique letter sets (`count1.keys == count2.keys`), and identical sorted frequency lists. |
+| 23 | [2352. Equal Row and Column Pairs](./LeetCode75/05_Hash_Map_Set/2352_Equal_Row_and_Column_Pairs.swift) | Medium | $O(N^2)$ | $O(N^2)$ | Store `[Int]` rows directly as keys in `[[Int]: Int]`, extract each column via `grid[r][c]`, and sum matching row frequencies. |
 
 ---
 
@@ -104,6 +114,12 @@ Every Two-Pointer problem falls into one of **three structural templates**:
 * **Concept:** A running total of array elements used to answer range sum queries or balance points in $O(1)$ time per element after a single preprocessing pass.
 * **Pivot Index Trick (#724):** Instead of allocating explicit left and right arrays, compute `totalSum` via `.reduce(0, +)` and track `leftSum` dynamically. The right sum at any index `i` is derived instantly via `totalSum - leftSum - nums[i]`.
 
+### 5. Hash Map / Set Core Patterns
+* **Set Algebra (#2215):** Use `Set` for instant deduplication and $O(1)$ membership checks, plus declarative set operations (`subtracting`, `intersection`, `symmetricDifference`).
+* **Frequency Counting + Uniqueness (#1207):** Pair a `[Key: Int]` frequency dictionary with a `Set<Int>` to check if counts are distinct; use `!seen.insert(val).inserted` to check and insert in a single hash lookup with early exit.
+* **Multiset / Structural Invariants (#1657):** When duplicate frequencies matter, compare `dict1.values.sorted() == dict2.values.sorted()` instead of converting values to a `Set` (which drops duplicates).
+* **Composite Keys & 2D Grids (#2352):** Swift arrays of `Hashable` elements (`[Int]`) are automatically `Hashable` and can be used directly as dictionary keys (`[[Int]: Int]`). Extract column `c` top-to-bottom via `grid[r][c]`.
+
 ### 4. Essential Swift Standard Library Toolkit (Used So Far)
 * `nums.swapAt(i, j)` — Swaps two array elements in-place in $O(1)$ time without a temporary variable.
 * `Set("aeiouAEIOU")` — Provides $O(1)$ `.contains(char)` lookups instead of $O(N)$ array scans.
@@ -112,3 +128,8 @@ Every Two-Pointer problem falls into one of **three structural templates**:
 * `nums[0..<k].reduce(0, +)` — Sums a contiguous `ArraySlice` declaratively.
 * `nums.count(where: { $0 == 1 })` — Counts elements matching a predicate in a single declarative pass.
 * `collection.reduce(0, +)` — A declarative standard library method used to accumulate values (like computing `totalSum` in $O(N)$ time for [#724 Find Pivot Index](./LeetCode75/04_Prefix_Sum/724_Find_Pivot_Index.swift)) without writing explicit boilerplate `for` loops.
+* `setA.subtracting(setB)` / `setA.intersection(setB)` / `setA.symmetricDifference(setB)` — Expressive $O(N + M)$ set algebra operations without manual loops.
+* `seen.insert(value).inserted` — Checks for duplicates and inserts into a `Set` in a single hash lookup, returning `false` if the element already existed.
+* `collection.reduce(into: [:]) { dict, item in ... }` — Builds a frequency dictionary in-place without intermediate copy overhead.
+* `collection.reserveCapacity(n)` — Pre-allocates backing storage for `Array`, `Set`, or `Dictionary` to avoid repeated heap reallocations.
+* `dict1.keys == dict2.keys` — Compares whether two dictionaries contain the exact same set of keys regardless of order.
